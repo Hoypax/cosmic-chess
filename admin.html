@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kozmik Satranç — yönetici paneli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071330'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%2363e6ff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">⚙️</span>
+    <span class="brand-copy">
+      <strong>Yönetici Paneli</strong>
+      <span>kozmik satranç · A@A</span>
+    </span>
+  </a>
+  <div class="top-actions">
+    <span class="admin-who" id="adminWho">Yetkisiz</span>
+    <button class="ghost-btn" id="soundBtn" type="button" title="Sesi aç / kapat">🔊 Ses</button>
+    <a class="ghost-btn" href="/">◀ Siteye dön</a>
+    <button class="ghost-btn" id="logoutBtn" type="button" hidden>Çıkış</button>
+  </div>
+</header>
+
+<main class="admin-wrap" id="adminWrap" hidden>
+  <section class="admin-stats" id="adminStats"></section>
+
+  <section class="admin-card admin-hero-card">
+    <div>
+      <h2>ELO Bombası</h2>
+      <p class="sub">Tek tuşla bütün botların ve öğrenme seviyelerinin ELO'sunu 1'e düşürür. Tekrar basınca eski değerler geri gelir.</p>
+    </div>
+    <button class="btn big-toggle" id="eloOneBtn" type="button">ELO'ları 1'e çek</button>
+  </section>
+
+  <section class="admin-card">
+    <h2>Duyuru ve Bakım</h2>
+    <label class="admin-label" for="announceInput">Site duyurusu (menüde görünür)</label>
+    <textarea id="announceInput" rows="2" maxlength="300" placeholder="Örn: Bu akşam 21:00'de turnuva var!"></textarea>
+    <div class="admin-row">
+      <label class="admin-check"><input type="checkbox" id="maintenanceInput"> Bakım modu (yeni oyun açılamaz)</label>
+    </div>
+    <div class="admin-label">Kilitli modlar</div>
+    <div class="admin-row" id="lockedModes"></div>
+    <div class="admin-actions">
+      <button class="btn small" id="saveSettings" type="button">Ayarları kaydet</button>
+    </div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Botlar ve ELO</h2>
+    <p class="sub">ELO, arama derinliği (depth), hata payı (random 0–1) ve puan aralığı (spread) değerlerini değiştir. Kaydettiğin an yeni oyunlarda geçerli olur.</p>
+    <div id="botTable" class="admin-table-wrap"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Öğrenme Seviyeleri</h2>
+    <div id="learnTable" class="admin-table-wrap"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Düşünme Süresi Sınıfları</h2>
+    <p class="sub">İlk değerlendirme (probe) en fazla <b id="probeLabel">2</b> saniye sürer. Sınıf süreleri maksimumdur.</p>
+    <div class="admin-row probe-row">
+      <label class="admin-label" for="probeInput">İlk değerlendirme max (sn)</label>
+      <input type="number" id="probeInput" step="0.5" min="0.5" max="30">
+    </div>
+    <div id="timeTable" class="admin-table-wrap"></div>
+    <div class="admin-actions">
+      <button class="btn small" id="saveTimes" type="button">Süreleri kaydet</button>
+    </div>
+  </section>
+
+  <section class="admin-card admin-fw-card">
+    <h2>IP Ban ve Firewall</h2>
+    <p class="sub">Yasaklanan kişiler siteye giremez; onlara nedenini gösteren özel bir karşılama sayfası çıkar. Firewall açıkken IP, tarayıcı ve işletim sistemi kuralları uygulanır.</p>
+    <div class="admin-row fw-head">
+      <label class="admin-check"><input type="checkbox" id="fwEnabled"> Firewall açık</label>
+      <span class="fw-state" id="fwState"></span>
+      <button class="btn small secondary" id="fwClearBlocked" type="button">Engel kayıtlarını temizle</button>
+      <button class="btn small danger" id="fwClearAll" type="button">Bütün kuralları sil</button>
+    </div>
+
+    <h3 class="fw-title">Yeni Kural ekle</h3>
+
+    <div class="fw-block">
+      <b>İP BAN ekle</b>
+      <div class="fw-form">
+        <label class="admin-label" for="fwIp">İP:</label>
+        <input type="text" id="fwIp" placeholder="Örn: 192.168.1.25">
+        <label class="admin-label" for="fwIpReason">Yasak nedeni:</label>
+        <input type="text" id="fwIpReason" placeholder="Örn: Küfür ve spam">
+        <button class="btn small danger" id="fwAddIp" type="button">İP ban ekle</button>
+      </div>
+    </div>
+
+    <div class="fw-block">
+      <b>Tarayıcı/İşletim sistemi yasağı ekle</b>
+      <div class="fw-form">
+        <label class="admin-label" for="fwBot">Tarayıcı türü seçin:</label>
+        <select id="fwBot"></select>
+        <label class="admin-label" for="fwBotReason">Yasak nedeni:</label>
+        <input type="text" id="fwBotReason" placeholder="Örn: İzinsiz veri toplama">
+        <button class="btn small danger" id="fwAddBot" type="button">Tarayıcı yasağı ekle</button>
+      </div>
+      <div class="fw-form">
+        <label class="admin-label" for="fwOs">İşletim sistemi türü seçin:</label>
+        <select id="fwOs"></select>
+        <label class="admin-label" for="fwOsReason">Yasak nedeni:</label>
+        <input type="text" id="fwOsReason" placeholder="Örn: Desteklenmeyen cihaz">
+        <button class="btn small danger" id="fwAddOs" type="button">İşletim sistemi yasağı ekle</button>
+      </div>
+    </div>
+
+    <div class="admin-table-wrap" id="fwRules"></div>
+    <h3 class="fw-title">Son engellenenler</h3>
+    <div class="admin-table-wrap" id="fwBlocked"></div>
+  </section>
+
+  <section class="admin-card admin-acc-card">
+    <h2>Hesaplar</h2>
+    <p class="sub">Kayıtlı kullanıcı hesapları. <b>İncele</b> düğmesi hesabın kullandığı İP adreslerini, işletim sistemlerini, tarayıcıları ve son hareketleri gösterir. Hesaplar <b>accounts.json</b> dosyasında saklanır.</p>
+    <div class="acc-admin-summary" id="accSummary"></div>
+    <div id="accountTable" class="admin-table-wrap"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Aktif Oyunlar</h2>
+    <div class="admin-actions">
+      <button class="btn small secondary" id="clearFinished" type="button">Bitmiş oyunları temizle</button>
+      <button class="btn small danger" id="clearAll" type="button">Bütün oyunları sil</button>
+    </div>
+    <div id="gameTable" class="admin-table-wrap"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Güvenlik ve Sıfırlama</h2>
+    <div class="admin-row">
+      <label class="admin-label" for="newPass">Yeni şifre (en az 4 karakter)</label>
+      <input type="password" id="newPass" placeholder="Yeni şifre">
+      <button class="btn small" id="savePass" type="button">Şifreyi değiştir</button>
+    </div>
+    <div class="admin-actions">
+      <button class="btn small danger" id="resetAll" type="button">Bütün ayarları sıfırla</button>
+    </div>
+    <p class="sub" id="passNote"></p>
+  </section>
+</main>
+
+<!-- Şifre kapısı -->
+<div class="overlay open" id="gate">
+  <div class="dialog admin-gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="lock-icon">🔐</div>
+    <h2 id="gateTitle">Yönetici Girişi</h2>
+    <p class="sub">Bu alan sadece yetkililer içindir. Ad ve şifreyi yaz; göz simgesiyle şifreyi göster veya gizle.</p>
+    <div class="pass-row">
+      <input type="text" id="nameInput" placeholder="Ad" value="Admin" autocomplete="username" spellcheck="false" autocapitalize="off" autocorrect="off">
+    </div>
+    <div class="pass-row">
+      <input type="password" id="passInput" placeholder="Şifre" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+      <button class="eye-btn" id="eyeBtn" type="button" aria-label="Şifreyi göster" title="Şifreyi göster">👁️</button>
+    </div>
+    <p class="pass-error" id="passError"></p>
+    <div class="dialog-actions">
+      <a class="btn secondary" href="/">Siteye dön</a>
+      <button class="btn" id="loginBtn" type="button">Giriş yap →</button>
+    </div>
+  </div>
+</div>
+
+<div id="fx"></div>
+
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

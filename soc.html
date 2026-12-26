@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kozmik Satranç — SoC paneli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071330'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%2363e6ff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">🛡</span>
+    <span class="brand-copy">
+      <strong>SoC Paneli</strong>
+      <span>kozmik satranç · yetkili</span>
+    </span>
+  </a>
+  <div class="top-actions">
+    <span class="admin-who" id="socWho">Yetkisiz</span>
+    <button class="ghost-btn" id="soundBtn" type="button" title="Sesi aç / kapat">🔊 Ses</button>
+    <a class="ghost-btn" href="/">◀ Siteye dön</a>
+    <button class="ghost-btn" id="socLogout" type="button" hidden>Çıkış</button>
+  </div>
+</header>
+
+<main class="admin-wrap" id="socWrap" hidden>
+  <section class="admin-stats" id="socStats"></section>
+
+  <section class="admin-card admin-fw-card">
+    <h2>IP Kuralı (Ban)</h2>
+    <p class="sub">Yasaklanan IP siteye giremez ve nedenini gösteren engel sayfasını görür. Neden yazmak zorunludur.</p>
+    <div class="admin-row">
+      <label class="admin-label" for="socBanIp">IP:</label>
+      <input type="text" id="socBanIp" placeholder="Örn: 192.168.1.25">
+      <label class="admin-label" for="socBanReason">Neden:</label>
+      <input type="text" id="socBanReason" placeholder="Örn: Saldırı denemesi">
+      <button class="btn small danger" id="socBanBtn" type="button">IP ban ekle</button>
+    </div>
+    <div class="admin-table-wrap" id="socBans"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Trafik Yavaşlatma</h2>
+    <p class="sub">Bir IP'nin veya bir ülkeye bağlı IP'lerin isteklerini yavaşlatır. Gecikme 0,1–5 saniye arasıdır. Ülke bilgisi Cloudflare tünelinden gelen <b>CF-IPCountry</b> başlığından okunur; doğrudan IP ile gelen isteklerde ülke bilinmez. <b>*</b> yazarsan herkese uygulanır.</p>
+    <div class="soc-grid2">
+      <div class="fw-block">
+        <b>IP'ye göre</b>
+        <div class="fw-form">
+          <label class="admin-label" for="socSlowIp">IP:</label>
+          <input type="text" id="socSlowIp" placeholder="Örn: 192.168.1.25 veya *">
+          <label class="admin-label" for="socSlowIpSec">Gecikme (sn):</label>
+          <input type="number" id="socSlowIpSec" value="1" min="0.1" max="5" step="0.1">
+          <button class="btn small" id="socSlowIpBtn" type="button">Yavaşlat</button>
+        </div>
+      </div>
+      <div class="fw-block">
+        <b>Ülkeye göre</b>
+        <div class="fw-form">
+          <label class="admin-label" for="socSlowCountry">Ülke kodu:</label>
+          <input type="text" id="socSlowCountry" placeholder="Örn: TR, US veya *" maxlength="2">
+          <label class="admin-label" for="socSlowCountrySec">Gecikme (sn):</label>
+          <input type="number" id="socSlowCountrySec" value="1" min="0.1" max="5" step="0.1">
+          <button class="btn small" id="socSlowCountryBtn" type="button">Yavaşlat</button>
+        </div>
+      </div>
+    </div>
+    <div class="admin-table-wrap" id="socSlow"></div>
+  </section>
+
+  <section class="admin-card admin-acc-card">
+    <h2>Kullanıcı Hesapları</h2>
+    <p class="sub">Hesapların şifresini, IP'lerini, işletim sistemlerini ve tarayıcılarını görebilirsin. Neden yazarak hesabı silebilir veya e-postayı engelleyebilirsin. <b>SoC şifre değiştiremez.</b> Eski hesaplarda düz şifre kayıtlı değildir.</p>
+    <div class="acc-admin-summary" id="socAccSummary"></div>
+    <div id="socAccounts" class="admin-table-wrap"></div>
+    <h3 class="fw-title">Engellenen e-postalar</h3>
+    <div class="admin-row">
+      <label class="admin-label" for="socBlockEmail">E-posta:</label>
+      <input type="text" id="socBlockEmail" placeholder="ornek@eposta.com">
+      <label class="admin-label" for="socBlockReason">Neden:</label>
+      <input type="text" id="socBlockReason" placeholder="Örn: Kural ihlali">
+      <button class="btn small danger" id="socBlockBtn" type="button">E-postayı engelle</button>
+    </div>
+    <div class="admin-table-wrap" id="socBlocked"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>Şüpheli IP'ler <span class="soc-sub">(tahmini)</span></h2>
+    <p class="sub">Puanlama: 1 dakikadaki istek sayısı (DDoS/DoS olasılığı), şüpheli yol denemeleri (.php, wp-admin, .env vb. — sızma/tarama), başarısız giriş denemeleri (kaba kuvvet), çok sayıda 404 (yol taraması) ve firewall engelleri. Bu bir tahmindir; kesin kanıt değildir.</p>
+    <div class="admin-table-wrap" id="socSuspicious"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>O An Gelen İstekler</h2>
+    <p class="sub">Son 60 istek. IP, işletim sistemi ve tarayıcı bilgisi ziyaretçinin kendisinden gelir; Cloudflare tüneli gerçek ziyaretçi IP'sini <b>CF-Connecting-IP</b> başlığıyla iletir.</p>
+    <div class="admin-table-wrap" id="socRequests"></div>
+  </section>
+
+  <section class="admin-card">
+    <h2>SoC İşlem Kayıtları</h2>
+    <div class="admin-table-wrap" id="socLogs"></div>
+  </section>
+</main>
+
+<!-- SoC giriş kapısı -->
+<div class="overlay open" id="socGate">
+  <div class="dialog admin-gate" role="dialog" aria-modal="true" aria-labelledby="socGateTitle">
+    <div class="lock-icon">🛡</div>
+    <h2 id="socGateTitle">SoC Girişi</h2>
+    <p class="sub">Bu alan sadece SoC yetkili hesabı içindir. Normal hesabınla giriş yaparsan panel açılmaz.</p>
+    <input type="text" id="socLogin" value="SoC" placeholder="Takma ad" autocomplete="username" spellcheck="false">
+    <div class="pass-row">
+      <input type="password" id="socPass" placeholder="Şifre" autocomplete="current-password">
+    </div>
+    <p class="pass-error" id="socGateError"></p>
+    <div class="dialog-actions">
+      <a class="btn secondary" href="/">Siteye dön</a>
+      <button class="btn" id="socLoginBtn" type="button">Giriş yap →</button>
+    </div>
+  </div>
+</div>
+
+<div id="fx"></div>
+
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/soc.js') }}"></script>
+</body>
+</html>

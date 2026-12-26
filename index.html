@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kozmik Satranç — yörüngede bir oyun</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071330'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%2363e6ff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">♞</span>
+    <span class="brand-copy">
+      <strong>Kozmik Satranç</strong>
+      <span>yörünge akademisi</span>
+    </span>
+  </a>
+  <div class="top-actions">
+    <button class="ghost-btn account-btn" id="accountBtn" type="button" title="Hesap">👤 Giriş / Kayıt</button>
+    <button class="ghost-btn" id="soundBtn" type="button" title="Sesi aç / kapat">🔊 Ses</button>
+  </div>
+</header>
+
+<main class="page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">64 kare · 256 kare · sonsuz evren</p>
+      <h1>TAŞLARINI<br><em>YÖRÜNGEYE</em><br><span class="outline">OTURT</span></h1>
+      <p class="lede">
+        Satrancı sıfırdan öğren, robotlarla dene, arkadaşınla kart çekerek oyna.
+        Burada her maç bir keşif; her hata bir yıldız tozu.
+      </p>
+      <div class="hero-stats">
+        <div><strong>250 → 1000</strong><span>Ron ile seviyeler</span></div>
+        <div><strong>5 rakip</strong><span>200 → 2500 ELO</span></div>
+        <div><strong>0–3</strong><span>kartlı satranç</span></div>
+        <div><strong>16×16</strong><span>MEGA satranç</span></div>
+      </div>
+    </div>
+    <div class="orbit" aria-hidden="true">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-core">♚</div>
+      <span class="orbit-piece">♜</span>
+      <span class="orbit-piece">♞</span>
+      <span class="orbit-piece">♝</span>
+      <span class="orbit-piece">♛</span>
+      <span class="orbit-piece">♟</span>
+    </div>
+  </section>
+
+  <section class="modes" aria-label="Oyun modları">
+    <button class="mode-card" data-mode="learn" type="button">
+      <span class="badge">01</span>
+      <div class="icon">🧙</div>
+      <h3>Satranç Öğren</h3>
+      <p>Büyükusta Ron yanında. İyi hamleyi söyler, tehditleri gösterir, her hamline 10 üzerinden puan verir.</p>
+      <div class="chips"><span class="chip">250</span><span class="chip">500</span><span class="chip">750</span><span class="chip hot">1000</span></div>
+      <span class="go">Derse başla <span>→</span></span>
+    </button>
+
+    <button class="mode-card" data-mode="bot" type="button">
+      <span class="badge">02</span>
+      <div class="icon">🤖</div>
+      <h3>Robotlara Karşı Oyna</h3>
+      <p>Beş rakip, beş zorluk. Sondaki ismi duymuş olabilirsin: Bill Cipher. ELO'su gizli.</p>
+      <div class="chips"><span class="chip">İnsan</span><span class="chip">Orta</span><span class="chip">İşini Biliyor</span><span class="chip">Aİ+</span><span class="chip hot">Bill</span></div>
+      <span class="go">Rakip seç <span>→</span></span>
+    </button>
+
+    <button class="mode-card" data-mode="card" type="button">
+      <span class="badge">03</span>
+      <div class="icon">🃏</div>
+      <h3>Kartlı Satranç</h3>
+      <p>İki kişi, tek tahta. Sıradaki oyuncu kart çeker: 1, 2 veya 3 hamle art arda. Sıfır gelirse sıra gider.</p>
+      <div class="chips"><span class="chip">2 oyuncu</span><span class="chip">şans</span><span class="chip hot">kaos</span></div>
+      <span class="go">Masa kur <span>→</span></span>
+    </button>
+
+    <button class="mode-card" data-mode="classic" type="button">
+      <span class="badge">04</span>
+      <div class="icon">♟</div>
+      <h3>Klasik Satranç</h3>
+      <p>Yüz yüze, saf satranç. Aynı ekranda iki oyuncu, bildiğin kurallar. Süs yok, sadece taşlar.</p>
+      <div class="chips"><span class="chip">2 oyuncu</span><span class="chip">standart</span></div>
+      <span class="go">Tahtayı aç <span>→</span></span>
+    </button>
+
+    <button class="mode-card mega-card" data-mode="mega" type="button">
+      <span class="badge">05</span>
+      <div class="icon">🌌</div>
+      <h3>MEGA Satranç</h3>
+      <p>16×16 kare, dev kadro. İki kişi yüz yüze oynar. Diziliş: K K A A V F F V Ş F F V A A K K. Piyonlar açılışta 4 kare gidebilir.</p>
+      <div class="chips"><span class="chip">16×16</span><span class="chip">2 oyuncu</span><span class="chip hot">64 taş</span></div>
+      <span class="go">Dev tahtayı aç <span>→</span></span>
+    </button>
+
+    <button class="mode-card enhanced-card" data-mode="enhanced" type="button">
+      <span class="badge">06</span>
+      <div class="icon">✨</div>
+      <h3>Güçlendirilmiş Satranç</h3>
+      <p>Standart tahta, iki kişi. Her 5 hamlede bir ikinize de bir öge verilir: Kalkan, Öfke İksiri, Işınlanma, Paralı Asker, Duvar Ustaları, Sihirli Ayna, Kraliyet Korumaları, Zemheri Büyüsü, Köstebek veya Deus Vult.</p>
+      <div class="chips"><span class="chip">2 oyuncu</span><span class="chip">10 öge</span><span class="chip hot">her 5 hamle</span></div>
+      <span class="go">Ögeleri aç <span>→</span></span>
+    </button>
+  </section>
+
+  <p class="note" style="text-align:center;margin:14px 0 0;color:var(--muted);font-size:13px">Klasik Satranç dışındaki bütün modlar için hesap oluşturman veya giriş yapman gerekir.</p>
+
+  <div class="announce" id="announce" hidden></div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Ron her hamleni izliyor</span>
+      <span>Bill'in ELO'su bir sır</span>
+      <span>Kart 0 gelirse sıra rakibe</span>
+      <span>Şah mat bir sanattır</span>
+      <span>Piyonlar asla geri gitmez</span>
+      <span>Ron her hamleni izliyor</span>
+      <span>Bill'in ELO'su bir sır</span>
+      <span>Kart 0 gelirse sıra rakibe</span>
+      <span>Şah mat bir sanattır</span>
+      <span>Piyonlar asla geri gitmez</span>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Kozmik Satranç · flask + python-chess · 64 kare, sıfır yer çekimi</span>
+    <span>“Satranç, evrenin en sessiz savaşıdır.” — Ron</span>
+  </footer>
+
+</main>
+
+<!-- Kurulum penceresi -->
+<div class="overlay" id="setupOverlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <button class="dialog-close" id="setupClose" type="button" aria-label="Kapat">✕</button>
+    <h2 id="setupTitle">Satranç Öğren</h2>
+    <p class="sub" id="setupSub">Ron seni bekliyor.</p>
+    <div id="setupBody"></div>
+    <div class="dialog-actions">
+      <button class="btn secondary" id="setupCancel" type="button">Vazgeç</button>
+      <button class="btn" id="setupStart" type="button">Başla →</button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/account.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+</body>
+</html>

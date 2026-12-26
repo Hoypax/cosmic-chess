@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kozmik Satranç — oyun</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071330'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%2363e6ff'%3E%E2%99%9E%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div class="nebula"></div>
+
+<header class="topbar">
+  <a class="brand" href="/">
+    <span class="brand-mark">♞</span>
+    <span class="brand-copy">
+      <strong id="modeTitle">Kozmik Satranç</strong>
+      <span>yörünge akademisi</span>
+    </span>
+  </a>
+  <div class="top-actions">
+    <button class="ghost-btn" id="soundBtn" type="button" title="Sesi aç / kapat">🔊 Ses</button>
+    <a class="ghost-btn" href="/" id="menuBtn">◀ Menü</a>
+  </div>
+</header>
+
+<main class="game-wrap">
+  <div class="game-main">
+    <div class="status-bar">
+      <div class="status-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-text" id="statusText">Tahta kuruluyor...</span>
+      </div>
+      <span class="status-side" id="statusSide">—</span>
+    </div>
+
+    <div class="player-card" id="topPlayer"></div>
+
+    <div class="board-shell" id="boardShell">
+      <div class="board" id="board" role="grid" aria-label="Satranç tahtası"></div>
+    </div>
+
+    <div class="player-card" id="bottomPlayer"></div>
+
+    <div class="enh-feed" id="enhFeed" hidden></div>
+  </div>
+
+  <aside class="game-side">
+    <div id="sidePanel"></div>
+
+    <div class="panel moves-panel">
+      <div class="panel-head">
+        <div class="avatar">📜</div>
+        <div><b>Hamle Kaydı</b><span id="moveCount">0 hamle</span></div>
+      </div>
+      <div class="moves-list" id="movesList"><div class="empty">Henüz hamle yok. Tahtayı aç.</div></div>
+    </div>
+
+    <div class="side-buttons">
+      <button class="btn secondary small" id="undoBtn" type="button">↩ Geri Al</button>
+      <button class="btn secondary small" id="flipBtn" type="button">⟲ Tahtayı Çevir</button>
+      <button class="btn secondary small" id="resignBtn" type="button">🏳 Terk Et</button>
+      <button class="btn small" id="newBtn" type="button">✨ Yeni Oyun</button>
+    </div>
+  </aside>
+</main>
+
+<div class="inactive-warn" id="inactiveWarn" hidden></div>
+
+<div class="overlay" id="modal">
+  <div class="dialog" id="dialog" role="dialog" aria-modal="true"></div>
+</div>
+
+<div id="fx"></div>
+
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/account.js') }}"></script>
+<script src="{{ url_for('static', filename='js/board.js') }}"></script>
+</body>
+</html>
